@@ -14,6 +14,10 @@ A real-time AI-powered customer support chat agent for e-commerce stores. Users 
 
 [Live Demo](https://helec-frontend.vercel.app) | [Backend API](https://helec-backend.onrender.com)
 
+![HELEC](images/hero.png)
+
+![Architecture](images/architecture.png)
+
 > Backend runs on Render free tier. First request after 15 minutes of inactivity takes 30 to 60 seconds to wake up. After that, responses are instant.
 
 ## What It Does
