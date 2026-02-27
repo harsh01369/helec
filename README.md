@@ -1,434 +1,128 @@
-# HELEC - AI-Powered E-commerce Chat Assistant
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![SvelteKit](https://img.shields.io/badge/SvelteKit-FF3E00?logo=svelte&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socket.io&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+
+# HELEC
 
 **Helpful E-commerce Live Engine for Customers**
 
-A real-time customer support chat system for e-commerce stores with AI-powered responses, built using modern web technologies.
+A real-time AI-powered customer support chat agent for e-commerce stores. Users ask questions about products, shipping, returns, and payments. The AI responds with context-aware answers using conversation history.
 
-🚀 **[Live Demo](https://helec-frontend.vercel.app)** | 🔧 **[Backend API](https://helec-backend.onrender.com)**
+[Live Demo](https://helec-frontend.vercel.app) | [Backend API](https://helec-backend.onrender.com)
 
-> **Note:** The backend runs on Render's free tier, which means it goes to sleep after 15 minutes of inactivity. The first request after sleep takes 30-60 seconds to wake up the server. Subsequent requests are instant.
+> Backend runs on Render free tier. First request after 15 minutes of inactivity takes 30 to 60 seconds to wake up. After that, responses are instant.
 
----
+## What It Does
 
-## What This Does
+A floating chat widget sits in the bottom-right corner. Click it to start a conversation. The AI knows about products, shipping policies (free over $50), 30-day returns, warranty terms, and payment options (cards, PayPal, Apple Pay, Google Pay, Klarna). It remembers what you said earlier in the conversation.
 
-HELEC is a complete chat support system that lets customers ask questions and get intelligent, context-aware answers in real-time. Think of it as a smart assistant that understands your store's policies, products, and common customer questions.
+Messages sync in real-time via WebSocket. Sessions persist across page refreshes using localStorage. The conversation history is stored in PostgreSQL.
 
-The system remembers conversation history, so customers don't have to repeat themselves, and it provides helpful responses using AI while maintaining a friendly, professional tone.
-
-### Key Features
-
-- **Real-time messaging** using WebSocket connections (Socket.IO)
-- **AI-powered responses** via Groq's llama-3.3-70b model
-- **Conversation memory** - maintains context across multiple messages
-- **Session persistence** - conversations are saved and can be resumed
-- **Clean, responsive UI** with a floating chat widget
-- **Mobile-friendly** design that works on all devices
-- **Error handling** with user-friendly messages
-
----
-
-## Live Demo
-
-**Frontend:** https://helec-frontend.vercel.app
-
-**Backend API:** https://helec-backend.onrender.com
-
-Try opening the chat bubble (💬 in the bottom-right) and asking questions like:
-- "Do you have laptops?"
-- "What's your return policy?"
-- "I need help with my order"
-
----
-
-## Tech Stack
-
-**Backend:**
-- Node.js with TypeScript
-- Fastify (lightweight web framework)
-- Socket.IO for real-time communication
-- Prisma ORM with PostgreSQL
-- Groq SDK for AI responses
-
-**Frontend:**
-- SvelteKit 2.0 with Svelte 5
-- TailwindCSS + DaisyUI for styling
-- Socket.IO client
-- TypeScript throughout
-
-**Infrastructure:**
-- Backend deployed on Render.com
-- Frontend deployed on Vercel
-- PostgreSQL database on Render
-- Local development uses Docker Compose
-
----
-
-## How It Works
+## Architecture
 
 ```
-User Browser
-    ↓ (HTTP + WebSocket)
-SvelteKit Frontend (Vercel)
-    ↓ (REST API + Socket.IO)
-Fastify Backend (Render)
-    ↓
-├─→ PostgreSQL Database (conversation storage)
-└─→ Groq API (AI responses)
+packages/
+  frontend/     SvelteKit 2.0 + Svelte 5 + TailwindCSS + DaisyUI
+  backend/      Fastify 5.6 + Socket.IO + Prisma + Groq
+  shared/       Shared TypeScript types
 ```
 
-When you send a message:
-1. Frontend sends it via Socket.IO to the backend
-2. Backend saves the message to PostgreSQL
-3. Backend fetches recent conversation history
-4. Backend calls Groq API with context
-5. AI generates a response
-6. Backend saves the response and emits it back
-7. Frontend displays the response in real-time
+pnpm monorepo managed by Turbo. Docker Compose for local PostgreSQL.
 
----
+### Frontend
 
-## Local Development Setup
+| Tech | Purpose |
+|------|---------|
+| SvelteKit 2.0 (Svelte 5) | UI framework, 40% smaller bundle than React |
+| TailwindCSS + DaisyUI | Styling and component library |
+| Socket.IO Client | Real-time WebSocket communication |
+| Vite 6.0 | Build tool |
+| Vercel | Hosting |
 
-### Prerequisites
+Chat widget features: floating bubble, typing indicators, auto-scroll, session persistence, conversation reset, error toasts, mobile responsive.
 
-- Node.js 20+ ([download here](https://nodejs.org/))
-- pnpm (`npm install -g pnpm`)
-- Docker and Docker Compose ([install here](https://docs.docker.com/get-docker/))
-- A Groq API key ([get one free](https://console.groq.com/))
+### Backend
 
-### Installation Steps
+| Tech | Purpose |
+|------|---------|
+| Fastify 5.6 | Web framework, 2x faster than Express |
+| Socket.IO 4.8 | WebSocket server |
+| Prisma 6 | ORM with PostgreSQL |
+| Groq SDK | LLM API (llama-3.3-70b) |
+| Zod 4 | Input validation |
+| Docker Compose | Local database |
 
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/harsh01369/helec.git
-   cd helec
-   ```
+### Database
 
-2. **Install dependencies**
-   ```bash
-   pnpm install
-   ```
-
-3. **Set up environment variables**
-
-   Copy the example file:
-   ```bash
-   cp packages/backend/.env.example packages/backend/.env
-   ```
-
-   Edit `packages/backend/.env` and add your Groq API key:
-   ```env
-   PORT=3000
-   NODE_ENV=development
-   DATABASE_URL="postgresql://helec_user:helec_pass_2025@localhost:5433/helec_dev?schema=public"
-   GROQ_API_KEY=your_actual_groq_api_key_here
-   FRONTEND_URL=http://localhost:5173
-   ```
-
-4. **Start PostgreSQL**
-   ```bash
-   docker-compose up -d
-   ```
-
-5. **Run database migrations**
-   ```bash
-   cd packages/backend
-   pnpm prisma migrate dev
-   cd ../..
-   ```
-
-6. **Start the backend** (in one terminal)
-   ```bash
-   cd packages/backend
-   pnpm dev
-   ```
-
-   You should see:
-   ```
-   Server listening on http://localhost:3000
-   Ready to accept requests! 🚀
-   ```
-
-7. **Start the frontend** (in another terminal)
-   ```bash
-   cd packages/frontend
-   pnpm dev
-   ```
-
-   You should see:
-   ```
-   VITE ready in 1676 ms
-   ➜  Local:   http://localhost:5173/
-   ```
-
-8. **Open your browser**
-
-   Go to http://localhost:5173/ and click the chat bubble!
-
----
-
-## Project Structure
-
-```
-helec/
-├── packages/
-│   ├── backend/
-│   │   ├── src/
-│   │   │   ├── config/          # Environment config
-│   │   │   ├── lib/             # Shared utilities
-│   │   │   ├── routes/          # API endpoints
-│   │   │   ├── services/        # Business logic (LLM integration)
-│   │   │   └── server.ts        # Main server + Socket.IO setup
-│   │   ├── prisma/
-│   │   │   └── schema.prisma    # Database schema
-│   │   └── package.json
-│   │
-│   └── frontend/
-│       ├── src/
-│       │   ├── lib/
-│       │   │   └── ChatWidget.svelte  # Main chat component
-│       │   ├── routes/
-│       │   │   └── +page.svelte       # Homepage
-│       │   └── app.css
-│       └── package.json
-│
-├── docker-compose.yml           # Local PostgreSQL
-└── package.json                 # Monorepo root
+```sql
+Conversation (id, createdAt, updatedAt)
+  └── Message (id, conversationId, content, senderType, createdAt)
 ```
 
----
-
-## API Endpoints
+Cascade delete on conversation removal.
 
 ### REST API
 
-**POST `/api/chat/message`**
-
-Send a message and get an AI response.
-
-Request:
-```json
-{
-  "content": "What's your return policy?",
-  "conversationId": "optional-uuid"
-}
-```
-
-Response:
-```json
-{
-  "status": "success",
-  "conversationId": "550e8400-e29b-41d4-a716-446655440000",
-  "messages": [
-    { /* user message */ },
-    { /* assistant response */ }
-  ]
-}
-```
-
-**GET `/api/chat/conversation/:id`**
-
-Get conversation history.
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | /api/chat/message | Send message, get AI response. Creates conversation if none exists. |
+| GET | /api/chat/conversation/:id | Retrieve full conversation history. |
+| GET | /health | Server status. |
+| GET | /health/db | Database connectivity check. |
 
 ### Socket.IO Events
 
-**Client → Server:**
-- `join_conversation` - Join a conversation room
-- `send_message` - Send a new message
+**Client sends:** join_conversation, send_message, typing
 
-**Server → Client:**
-- `new_message` - New message received
-- `typing` - Typing indicator
-- `error` - Error notification
+**Server sends:** new_message, typing, error, user_joined, user_left
 
----
+### AI Configuration
 
-## Design Decisions
+| Setting | Value |
+|---------|-------|
+| Model | Groq llama-3.3-70b-versatile |
+| Temperature | 0.7 |
+| Max Tokens | 600 |
+| Context | Last 10 messages loaded from database |
+| System Prompt | 300+ lines covering products, shipping, returns, payments |
 
-### Why These Technologies?
+## Why These Choices
 
-**SvelteKit over React:**
-- Smaller bundle size (~40% smaller)
-- Faster rendering (no virtual DOM)
-- Cleaner code with less boilerplate
-- Svelte 5 has modern reactivity
+**Fastify over Express.** Fastify handles requests at 2x the throughput of Express. It has built-in TypeScript support and a modern plugin architecture.
 
-**Fastify over Express:**
-- 2x faster request handling
-- Better TypeScript support out of the box
-- Modern architecture
+**SvelteKit over React.** SvelteKit produces a 40% smaller bundle. No virtual DOM overhead. Svelte 5 runes provide clean reactivity with less boilerplate.
 
-**Socket.IO over native WebSockets:**
-- Auto-reconnection
-- Fallback to polling when needed
-- Room support for multi-user scenarios
-- Battle-tested reliability
+**Groq over OpenAI.** Groq runs inference at 10x the speed of OpenAI (100+ tokens per second). The free tier is generous. Quality is comparable for customer support conversations.
 
-**Groq for AI:**
-- 10x faster than OpenAI (100+ tokens/sec)
-- 90% cheaper than GPT-4
-- llama-3.3-70b quality is excellent for customer support
-- Free tier is generous
+**pnpm over npm.** Faster installs due to content-addressable storage. Strict dependency resolution prevents phantom dependencies. Disk efficient across monorepo packages.
 
-**Prisma ORM:**
-- Type-safe database queries
-- Auto-generated TypeScript types
-- Easy migrations
-- Great developer experience
+**Prisma over raw SQL.** Type-safe queries generated from the schema. Automatic TypeScript types. Migration system tracks schema changes.
 
-### Why Monorepo?
+## Getting Started
 
-Keeping frontend and backend together makes it easier to:
-- Share TypeScript types
-- Deploy from one repository
-- Install dependencies once
-- Keep everything in sync
-
----
-
-## What I'd Add With More Time
-
-**Authentication & User Management**
-- Right now it's anonymous chat. I'd add user accounts, login, and proper session management so customers could see their chat history across devices.
-
-**Admin Dashboard**
-- A UI for support staff to view all ongoing conversations, jump in when needed, and see analytics like response times and common questions.
-
-**Redis Caching**
-- Cache frequently asked questions to reduce LLM API calls and speed up responses. Could cut costs by 40% for common queries.
-
-**Product Catalog Integration**
-- Connect to actual product database so the AI can give real-time info on pricing, availability, and specifications instead of generic responses.
-
-**File Uploads**
-- Let customers share screenshots of issues or photos of products they're asking about.
-
-**Multi-language Support**
-- Detect user language and respond accordingly. Groq's models support many languages well.
-
-**Rate Limiting**
-- Prevent abuse by limiting requests per IP or user.
-
-**Analytics Dashboard**
-- Track metrics like:
-  - Average response time
-  - Customer satisfaction
-  - Most common questions
-  - Peak usage hours
-
----
-
-## Deployment
-
-The app is deployed and running at:
-- Frontend: https://helec-frontend.vercel.app (Vercel)
-- Backend: https://helec-backend.onrender.com (Render.com)
-
-### Important Note About Render Free Tier
-
-The backend runs on Render's free tier, which has one quirk: **the server goes to sleep after 15 minutes of no activity**. When it's asleep, the first request will take 30-60 seconds to wake it up. After that, everything is instant.
-
-This is fine for a demo but in production you'd want a paid tier ($7/month) that keeps the server running 24/7.
-
-### How to Deploy Your Own
-
-**Backend (Render):**
-1. Create a Web Service on Render
-2. Connect your GitHub repo
-3. Set build command: `cd packages/backend && pnpm install && npx prisma generate && pnpm build`
-4. Set start command: `cd packages/backend && npx prisma migrate deploy && pnpm start`
-5. Add environment variables (DATABASE_URL, GROQ_API_KEY, etc.)
-6. Add a PostgreSQL database and connect it
-
-**Frontend (Vercel):**
-1. Import project on Vercel
-2. Set root directory to `packages/frontend`
-3. Framework will auto-detect as SvelteKit
-4. Add environment variable: `PUBLIC_BACKEND_URL` (your Render backend URL)
-5. Deploy!
-
----
-
-## Troubleshooting
-
-**Database connection fails:**
-- Make sure Docker is running: `docker ps`
-- Restart: `docker-compose restart`
-- Check the DATABASE_URL in your `.env` file
-
-**Groq API errors:**
-- Verify your API key is correct
-- Get a free key at https://console.groq.com/
-- Make sure there are no spaces or quotes around the key
-
-**Port already in use:**
 ```bash
-# Windows
-netstat -ano | findstr :3000
-taskkill /F /PID <PID>
-
-# Mac/Linux
-lsof -ti:3000 | xargs kill
+git clone https://github.com/harsh01369/helec.git
+cd helec
+pnpm install
+cp packages/backend/.env.example packages/backend/.env
+# Add your GROQ_API_KEY to .env
+docker compose up -d
+cd packages/backend && npx prisma migrate dev && cd ../..
+pnpm dev
+# Frontend: http://localhost:5173
+# Backend: http://localhost:3000
 ```
 
-**Frontend can't connect to backend:**
-- Check backend is running: open http://localhost:3000/health
-- Look at browser console for connection errors
-- Verify the backend URL in ChatWidget.svelte
+**Prerequisites:** Node.js 20+, pnpm, Docker, a [Groq API key](https://console.groq.com/) (free).
 
-**Render backend is slow:**
-- First request after sleep takes 30-60 seconds (free tier limitation)
-- Subsequent requests are instant
-- Upgrade to paid tier for always-on service
+## Tech Stack
 
----
-
-## Testing Ideas
-
-Try these conversations to see how the AI handles different scenarios:
-
-**Product questions:**
-- "Do you sell headphones?"
-- "What laptops do you have for students?"
-- "I need a gift for a tech enthusiast"
-
-**Policy questions:**
-- "What's your return policy?"
-- "Do you ship internationally?"
-- "How long does shipping take?"
-
-**Support issues:**
-- "My order hasn't arrived"
-- "I want to return something"
-- "Do you offer warranty?"
-
-**Test memory:**
-- Ask about a product
-- Then ask "What colors does it come in?"
-- The AI should remember what product you asked about
-
-**Test persistence:**
-- Have a conversation
-- Refresh the page
-- Your messages should still be there
-
----
-
-## Contact
-
-Built by **Harsh Khetia**
-
-- GitHub: https://github.com/harsh01369
-- Email: work.harshkhetia@gmail.com
-- LinkedIn: https://www.linkedin.com/in/harsh-khetia111/
-
----
-
-## License
-
-MIT - Feel free to use this however you want!
-
----
-
-**If you found this helpful, give it a star ⭐**
+| Layer | Technologies |
+|-------|-------------|
+| Frontend | SvelteKit, Svelte 5, TypeScript, TailwindCSS, DaisyUI, Socket.IO Client, Vite |
+| Backend | Fastify, TypeScript, Socket.IO, Prisma, PostgreSQL, Groq AI, Zod |
+| Infrastructure | pnpm, Turbo, Docker Compose, Vercel, Render |
