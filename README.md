@@ -12,8 +12,6 @@
 
 A real-time AI-powered customer support chat agent for e-commerce stores. Users ask questions about products, shipping, returns, and payments. The AI responds with context-aware answers using conversation history.
 
-[Live Demo](https://helec-frontend.vercel.app) | [Backend API](https://helec-backend.onrender.com)
-
 ![HELEC](images/hero.png)
 
 ![Architecture](images/architecture.png)
